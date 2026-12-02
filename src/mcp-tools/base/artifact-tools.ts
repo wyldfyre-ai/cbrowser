@@ -17,6 +17,7 @@ import { artifactDir } from "../../artifact-store.js";
 import { fitImageForInline } from "../inline-image.js";
 import { MAX_RESPONSE_SIZE } from "../screenshot-utils.js";
 import type { McpServer } from "../types.js";
+import { widgetCallableMeta } from "../widget-kit.js";
 
 /** Largest artifact returned inline. Base64 adds a third on top of this. */
 const MAX_BYTES = 3_500_000;
@@ -56,7 +57,7 @@ export function registerArtifactTools(server: McpServer): void {
     },
     // Hidden from the model's tool list: it exists for views to call, and an
     // agent reaching for it directly would be fetching bytes it cannot use.
-    _meta: { ui: { visibility: ["app"] } },
+    _meta: { ui: { visibility: ["app"] }, ...widgetCallableMeta(true) },
   }, async ({ file, full }) => {
       // basename strips any directory component, so a traversal attempt
       // resolves to a plain name inside the artifact dir rather than escaping it.

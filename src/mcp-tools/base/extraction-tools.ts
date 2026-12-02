@@ -11,6 +11,7 @@ import { buildContentWithScreenshots, describeDownscale } from "../screenshot-ut
 import { activeRecordingViewport } from "./capture-tools.js";
 import { refuseUnboundSession } from "../session-policy.js";
 import { refuseHostedPath } from "../hosted-inputs.js";
+import { widgetToolMeta } from "../widget-kit.js";
 
 /**
  * Register extraction tools (2 tools: screenshot, extract)
@@ -28,7 +29,7 @@ export function registerExtractionTools(
     },
     // Declares the screenshot view. The image is the whole result, and the
     // JSON beside it only says what the picture is of.
-    _meta: { ui: { resourceUri: "ui://cbrowser/screenshot" } },
+    _meta: widgetToolMeta("ui://cbrowser/screenshot"),
     annotations: {
       title: "Take Screenshot",
       readOnlyHint: true,

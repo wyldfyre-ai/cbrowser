@@ -34,7 +34,7 @@
  */
 import { z } from "zod";
 import type { McpServer } from "./types.js";
-import { widgetUri } from "./widget-kit.js";
+import { widgetUri, widgetToolMeta, widgetCallableMeta } from "./widget-kit.js";
 import { diffPersona, describeDrift, summariseTraits } from "../values/persona-diff.js";
 import { TRAIT_INFERENCE_CRITERIA, ALL_TRAITS } from "../values/persona-completeness.js";
 import { BIG_FIVE_INFERENCE_ANCHORS } from "../values/big-five-inference.js";
@@ -80,7 +80,7 @@ export function registerPersonaLifecycleTools(server: McpServer): void {
         .describe("Which personas to load. Defaults to custom, the ones that can be edited."),
     },
     annotations: { title: "Manage Personas", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    _meta: { ui: { resourceUri: widgetUri("persona-manager") } },
+    _meta: widgetToolMeta(widgetUri("persona-manager")),
   }, async ({ filter }) => {
     const { listPersonas, getAnyPersona, isBuiltinPersona, loadCustomPersonas } = await import("../personas.js");
     const { resolvePersonaValues } = await import("./base/values-tools.js");
@@ -212,7 +212,7 @@ export function registerPersonaLifecycleTools(server: McpServer): void {
       techLevel: z.enum(["beginner", "intermediate", "expert"]).optional(),
     },
     annotations: { title: "Update Persona", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    _meta: { ui: { resourceUri: widgetUri("persona-updated") } },
+    _meta: { ...widgetToolMeta(widgetUri("persona-updated")), ...widgetCallableMeta() },
   }, async ({ persona_name, traits, description, attentionPattern, accessibilityTraits, bigFive, bigFiveEvidence, ageRange, techLevel }) => {
     // Destructured in the parameter list, not the body: a repo test statically
     // reads the handler signature to prove every declared argument is actually
@@ -380,6 +380,7 @@ export function registerPersonaLifecycleTools(server: McpServer): void {
       confirm: z.boolean().describe("Must be true. Deletion removes the persona from both stores and cannot be undone from here."),
     },
     annotations: { title: "Delete Persona", readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    _meta: widgetCallableMeta(),
   }, async ({ persona_name, confirm }) => {
     const { getAnyPersona, isBuiltinPersona, deleteCustomPersona } = await import("../personas.js");
 

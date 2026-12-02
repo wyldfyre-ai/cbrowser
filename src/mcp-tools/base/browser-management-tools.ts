@@ -10,6 +10,7 @@ import type { McpServer, ToolRegistrationContext } from "../types.js";
 import { refuseHostedUrl } from "../hosted-inputs.js";
 import { getStatusInfo } from "../../config.js";
 import { VERSION } from "../../version.js";
+import { widgetToolMeta } from "../widget-kit.js";
 
 /**
  * Number of tools this server will return from tools/list.
@@ -59,7 +60,7 @@ export function registerBrowserManagementTools(
     // subresources at all, so it exercises the whole ui:// path -- declaration,
     // resources/read, iframe injection, hydration -- while leaving the separate
     // question of what the sandbox CSP will fetch for the capture player.
-    _meta: { ui: { resourceUri: "ui://cbrowser/status" } },
+    _meta: widgetToolMeta("ui://cbrowser/status"),
     annotations: {
       title: "Browser Status",
       readOnlyHint: true,

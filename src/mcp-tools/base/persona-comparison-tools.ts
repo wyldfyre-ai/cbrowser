@@ -48,6 +48,7 @@ import { ctcBandsDescription, ctcRank } from "../../visual/ctc-bands.js";
 import { resolveSiteFamiliarity } from "./site-familiarity.js";
 import { resolveChainValues, valueModulationReport } from "./chain-values.js";
 import { recordedAnswer } from "./answer-provenance.js";
+import { widgetToolMeta } from "../widget-kit.js";
 
 /**
  * Most base64 characters cognitive_effort spends on its inline motor-overlay
@@ -765,7 +766,7 @@ Begin with the first persona: ${personas[0]}
   // ── Cognitive Effort (Full COT) ──
 
   server.registerTool("cognitive_effort", {
-    _meta: { ui: { resourceUri: "ui://cbrowser/effort" } },
+    _meta: widgetToolMeta("ui://cbrowser/effort"),
     title: "Cognitive Effort Analysis",
     description: "Compute total cognitive effort for a persona to use a page. MEASURES THE VIEWPORT BY DEFAULT (above the fold); pass scope='full_page' to measure the whole page. Uses the 8-layer Sequential Transport Chain: visual complexity (a count of visual elements and motion, not the attention model) → cognitive load → decision → motor (target acquisition) → motor procedure (executing a sequence) → frustration → readability (decoding) → reading attention (holding the line, re-reading). Site familiarity is per run: pass siteFamiliarity (0 first visit, 1 daily user) or every persona is scored as a first visit. No persona carries a familiarity of its own, and site knowledge from crawling is reported but does not change the score. The headline number, cognitiveTransportCost.total, is a percentile: the page's raw cost ranked among the real pages of the shipped reference set, for the built-in personas, at the same scope (0.8 = costlier than 80% of them). The verdict states that rank and its band. The rank compares the model's cost across real pages and has not yet been tested against people's experience of a page; abandonmentRisk is a separate quantity.",
     inputSchema: {

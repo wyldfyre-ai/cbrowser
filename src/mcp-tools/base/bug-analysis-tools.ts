@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { McpServer, ToolRegistrationContext } from "../types.js";
 import { refuseHostedUrl } from "../hosted-inputs.js";
 import { huntBugs, huntBugsResponse, runChaosTest } from "../../analysis/index.js";
+import { widgetToolMeta } from "../widget-kit.js";
 
 /**
  * Register bug analysis tools (2 tools: hunt_bugs, chaos_test)
@@ -18,7 +19,7 @@ export function registerBugAnalysisTools(
   { getBrowser }: ToolRegistrationContext
 ): void {
   server.registerTool("hunt_bugs", {
-    _meta: { ui: { resourceUri: "ui://cbrowser/bugs" } },
+    _meta: widgetToolMeta("ui://cbrowser/bugs"),
     title: "Hunt Bugs",
     description: "Autonomous bug hunting - crawl and find issues. Returns bugs with severity, selector, and actionable recommendation for each issue found.",
     inputSchema: {

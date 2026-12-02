@@ -33,6 +33,7 @@ import { buildContentWithScreenshots, MAX_RESPONSE_SIZE } from "../screenshot-ut
 import type { CBrowser, McpServer, ToolRegistrationContext } from "../types.js";
 import { isHostedMode, refuseHostedPath, refuseHostedPathName, refuseHostedUrl } from "../hosted-inputs.js";
 import { colorSchemeParam } from "../color-scheme.js";
+import { widgetToolMeta } from "../widget-kit.js";
 
 /**
  * Does the active key entitle paid model calls?
@@ -1523,7 +1524,7 @@ export function registerCaptureTools(
             contactSheet,
           ),
         ),
-        ...(captureUiUri ? { _meta: { ui: { resourceUri: captureUiUri } } } : {}),
+        ...(captureUiUri ? { _meta: widgetToolMeta(captureUiUri) } : {}),
       };
     } catch (error) {
       return errorContent(error);

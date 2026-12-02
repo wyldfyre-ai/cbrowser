@@ -32,7 +32,7 @@ describe("the tool and the widget are actually connected", () => {
   test("cognitive_effort declares the effort resource", () => {
     const idx = tool.indexOf('registerTool("cognitive_effort"');
     expect(idx).toBeGreaterThan(-1);
-    expect(tool.slice(idx, idx + 300)).toContain('resourceUri: "ui://cbrowser/effort"');
+    expect(tool.slice(idx, idx + 300)).toContain('widgetToolMeta("ui://cbrowser/effort")');
   });
 
   test("the resource is registered, so the declaration resolves", () => {

@@ -28,7 +28,7 @@ import { bigFiveInferenceReference, validateInferredBigFive } from "../values/bi
 import { deriveValuesFromBigFive } from "../values/big-five-values.js";
 import { TRAIT_INFERENCE_CRITERIA, ALL_TRAITS, assessTraitCompleteness } from "../values/persona-completeness.js";
 import { summariseTraits } from "../values/persona-diff.js";
-import { widgetUri } from "./widget-kit.js";
+import { widgetUri, widgetToolMeta } from "./widget-kit.js";
 import { scopedAccountId } from "../persona-scope.js";
 import { currentRequestIdentity } from "../request-context.js";
 
@@ -708,7 +708,7 @@ Phase: VALUES (${session.currentIndex + 1} of ${session.valueQuestions.length})`
         quote: z.string().describe("The words in the description justifying this score"),
       })).optional().describe("One entry per factor, quoting the description. Required whenever bigFive is supplied — an estimate nobody can check against the source is not evidence."),
     },
-    _meta: { ui: { resourceUri: widgetUri("persona-created") } },
+    _meta: widgetToolMeta(widgetUri("persona-created")),
     annotations: {
       title: "Submit Persona Traits",
       readOnlyHint: false,

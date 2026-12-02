@@ -11,7 +11,7 @@ import { PERSONA_CATEGORIES } from "../../persona-questionnaire.js";
 import { getAnyPersona, getCognitiveProfile } from "../../personas.js";
 import { valueAxisCorrelationCounts, TRAIT_VALUE_CORRELATIONS } from "../../persona-questionnaire.js";
 import { deriveValuesFromBigFive, bigFiveReachableAxes, BIG_FIVE_VALUE_LINKS } from "../../values/big-five-values.js";
-import { widgetUri } from "../widget-kit.js";
+import { widgetUri, widgetToolMeta, widgetCallableMeta } from "../widget-kit.js";
 import { traitProvenance, builtinTraitValues, traitScaleNote } from "../trait-provenance.js";
 import type { McpServer } from "../types.js";
 import {
@@ -953,7 +953,7 @@ export function registerValuesTools(server: McpServer): void {
       idempotentHint: true,
       openWorldHint: false,
     },
-    _meta: { ui: { resourceUri: widgetUri("persona") } },
+    _meta: widgetToolMeta(widgetUri("persona")),
   }, async ({ persona }) => {
       const p = getAnyPersona(persona);
       if (!p) {
@@ -1219,6 +1219,7 @@ export function registerValuesTools(server: McpServer): void {
       idempotentHint: true,
       openWorldHint: false,
     },
+    _meta: widgetCallableMeta(),
   }, async ({ name, description, answers, category, valueOverrides, save }) => {
       const {
         buildTraitsFromAnswers,
@@ -1298,7 +1299,7 @@ export function registerValuesTools(server: McpServer): void {
     },
     // Declares the trait view. The bands are the finding; the JSON is a list
     // of five level objects a reader has to hold in their head to compare.
-_meta: { ui: { resourceUri: "ui://cbrowser/trait-v2" } },
+_meta: widgetToolMeta("ui://cbrowser/trait-v2"),
     annotations: {
       title: "Lookup Persona Trait",
       readOnlyHint: true,

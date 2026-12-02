@@ -93,6 +93,7 @@ export function writeAuditScreenshot(
 // copied here and in the other tool file.
 import { personaStoredAccessibilityTraits as personaAccessibilityTraits } from "../../visual/stored-accessibility-traits.js";
 import { colorSchemeParam } from "../color-scheme.js";
+import { widgetToolMeta } from "../widget-kit.js";
 
 export function registerAuditTools(server: McpServer, context?: ToolRegistrationContext): void {
   const getBrowserByToken = context?.getBrowserByToken;
@@ -1335,7 +1336,7 @@ export function registerEmpathyAuditTool(server: McpServer): void {
   server.registerTool("empathy_audit", {
     // Barriers ranked by severity is the artifact a product team acts on, and
     // nested JSON buries the ordering that makes it actionable.
-    _meta: { ui: { resourceUri: "ui://cbrowser/empathy" } },
+    _meta: widgetToolMeta("ui://cbrowser/empathy"),
     title: "Empathy Accessibility Audit",
     description: "Simulate how real users experience a site. Accepts ANY persona — disability personas get specialized barrier detection, non-disability personas get general UX analysis with a flag. Tests ONE persona per call. Disability: motor-impairment-tremor, low-vision-magnified, cognitive-adhd, dyslexic-user, deaf-user, elderly-low-vision, color-blind-deuteranopia. General: first-timer, power-user, mobile-user, elderly-user, impatient-user, or any custom persona.",
     inputSchema: {

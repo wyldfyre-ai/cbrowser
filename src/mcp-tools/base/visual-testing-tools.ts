@@ -15,7 +15,7 @@ import { writeArtifact } from "../../artifact-store.js";
 import { buildContentWithPreviews } from "../inline-image.js";
 import { makeTempDir, uniqueStamp, type CallTempDir } from "../../temp-files.js";
 import { isolatedProvenanceAsync, ATTENTION_PROVENANCE_TEXT } from "../../visual/model-provenance.js";
-import { widgetUri } from "../widget-kit.js";
+import { widgetUri, widgetToolMeta } from "../widget-kit.js";
 import type { ContentBlock } from "../screenshot-utils.js";
 
 /**
@@ -641,7 +641,7 @@ export function registerVisualTestingTools(server: McpServer, context?: ToolRegi
     },
     // Declares the attention view. The heatmap is the finding here, and a JSON
     // list of scores is a lossy description of where a persona actually looks.
-    _meta: { ui: { resourceUri: "ui://cbrowser/attention" } },
+    _meta: widgetToolMeta("ui://cbrowser/attention"),
   }, async ({ url, persona: requestedPersona, goal, cellSize, heatmap, device, colorScheme, useValues, freezeAnimations: doFreeze, _browserToken, scrollY }) => {
       // Hosted: http(s) only (sec-paths, 2026-10-10; see hosted-inputs.ts).
       const hostedRefusal = refuseHostedUrl("attention_analysis", { url });
@@ -1076,7 +1076,7 @@ export function registerVisualTestingTools(server: McpServer, context?: ToolRegi
     },
     // The comparison map, both personas' perceptual filters and what the map
     // rests on. It returned JSON only.
-    _meta: { ui: { resourceUri: widgetUri("attention-compare") } },
+    _meta: widgetToolMeta(widgetUri("attention-compare")),
   }, async ({ url, personaA: requestedA, personaB: requestedB, _browserToken, scrollY }) => {
       // Hosted: http(s) only (sec-paths, 2026-10-10; see hosted-inputs.ts).
       const hostedRefusal = refuseHostedUrl("attention_compare", { url });

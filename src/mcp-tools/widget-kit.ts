@@ -339,6 +339,46 @@ export interface WidgetSpec {
 
 export const widgetUri = (id: string): string => `ui://cbrowser/${id}`;
 
+/**
+ * A tool's `_meta` for linking a view: the MCP Apps key, plus ChatGPT's alias.
+ *
+ * Claude reads `ui.resourceUri`. OpenAI documents `openai/outputTemplate` as the
+ * ChatGPT alias for the same link (developers.openai.com/plugins/build/chatgpt-ui).
+ * Both name the same `ui://` resource, so a host that knows either finds the view.
+ * Every tool with a view goes through here; tests/chatgpt-widget-meta.test.ts
+ * fails when one does not. (2026-12-02)
+ */
+export function widgetToolMeta(uri: string): { ui: { resourceUri: string }; "openai/outputTemplate": string } {
+  return { ui: { resourceUri: uri }, "openai/outputTemplate": uri };
+}
+
+/**
+ * ChatGPT's keys on a view resource's contents.
+ *
+ * `openai/widgetDomain` is the alias of `ui.domain`: the origin ChatGPT gives the
+ * view for "open in app" and link handling. `openai/widgetCSP` is the legacy form
+ * of `ui.csp`; empty lists, because a view loads nothing from the network: images
+ * come through `app.callServerTool` and styles and scripts are inline. Only the
+ * `openai/` forms are set: `ui.domain` and `ui.csp` are read by Claude too, and
+ * Claude's rendering is not to change.
+ */
+export const CHATGPT_VIEW_META = {
+  "openai/widgetDomain": "https://cbrowser.ai",
+  "openai/widgetCSP": { connect_domains: [] as string[], resource_domains: [] as string[] },
+};
+
+/**
+ * `_meta` keys for a tool a view calls through `app.callServerTool`. ChatGPT only
+ * lets a component call tools marked `openai/widgetAccessible`. `appOnly` also
+ * hides the tool from the ChatGPT model (`openai/visibility: "private"`), the
+ * alias of `ui.visibility: ["app"]`.
+ */
+export function widgetCallableMeta(appOnly = false): Record<string, unknown> {
+  return appOnly
+    ? { "openai/widgetAccessible": true, "openai/visibility": "private" }
+    : { "openai/widgetAccessible": true };
+}
+
 // ---------------------------------------------------------------------------
 // Inlined assets
 // ---------------------------------------------------------------------------

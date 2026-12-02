@@ -20,7 +20,7 @@
  * both of them.
  */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { buildWidget, widgetUri, MCP_APP_MIME as KIT_MIME, type WidgetSpec } from "./widget-kit.js";
+import { buildWidget, widgetUri, CHATGPT_VIEW_META, MCP_APP_MIME as KIT_MIME, type WidgetSpec } from "./widget-kit.js";
 import { ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { scopedAccountId } from "../persona-scope.js";
 import { MODEL_PROVENANCE } from "../visual/model-provenance.js";
@@ -872,7 +872,7 @@ export function registerUiResources(server: McpServer): void {
     UI_PROBE_URI,
     { description: "Inline UI render probe (MCP Apps)", mimeType: MCP_APP_MIME },
     async () => ({
-      contents: [{ uri: UI_PROBE_URI, mimeType: MCP_APP_MIME, text: PROBE_HTML }],
+      contents: [{ uri: UI_PROBE_URI, mimeType: MCP_APP_MIME, _meta: CHATGPT_VIEW_META, text: PROBE_HTML }],
     }),
   );
 
@@ -884,6 +884,7 @@ export function registerUiResources(server: McpServer): void {
       contents: [{
         uri: "ui://cbrowser/status",
         mimeType: MCP_APP_MIME,
+        _meta: CHATGPT_VIEW_META,
         // Read out of band there is no payload to render, so this stands in.
         // The populated panel travels inside the status tool result itself.
         text: buildStatusTemplate(),
@@ -896,7 +897,7 @@ export function registerUiResources(server: McpServer): void {
     widgetUri("bugs"),
     { description: "Bug hunt findings ranked by severity", mimeType: MCP_APP_MIME },
     async () => ({
-      contents: [{ uri: widgetUri("bugs"), mimeType: MCP_APP_MIME, text: buildBugsTemplate() }],
+      contents: [{ uri: widgetUri("bugs"), mimeType: MCP_APP_MIME, _meta: CHATGPT_VIEW_META, text: buildBugsTemplate() }],
     }),
   );
 
@@ -905,7 +906,7 @@ export function registerUiResources(server: McpServer): void {
     widgetUri("empathy"),
     { description: "Accessibility barriers ranked by severity", mimeType: MCP_APP_MIME },
     async () => ({
-      contents: [{ uri: widgetUri("empathy"), mimeType: MCP_APP_MIME, text: buildEmpathyTemplate() }],
+      contents: [{ uri: widgetUri("empathy"), mimeType: MCP_APP_MIME, _meta: CHATGPT_VIEW_META, text: buildEmpathyTemplate() }],
     }),
   );
 
@@ -914,7 +915,7 @@ export function registerUiResources(server: McpServer): void {
     widgetUri("effort"),
     { description: "Sequential cognitive transport chain with its bottleneck", mimeType: MCP_APP_MIME },
     async () => ({
-      contents: [{ uri: widgetUri("effort"), mimeType: MCP_APP_MIME, text: buildEffortTemplate() }],
+      contents: [{ uri: widgetUri("effort"), mimeType: MCP_APP_MIME, _meta: CHATGPT_VIEW_META, text: buildEffortTemplate() }],
     }),
   );
 
@@ -923,7 +924,7 @@ export function registerUiResources(server: McpServer): void {
     widgetUri("trait-v2"),
     { description: "Trait level scale with behavioural bands", mimeType: MCP_APP_MIME },
     async () => ({
-      contents: [{ uri: widgetUri("trait-v2"), mimeType: MCP_APP_MIME, text: buildTraitTemplate() }],
+      contents: [{ uri: widgetUri("trait-v2"), mimeType: MCP_APP_MIME, _meta: CHATGPT_VIEW_META, text: buildTraitTemplate() }],
     }),
   );
 
@@ -932,7 +933,7 @@ export function registerUiResources(server: McpServer): void {
     widgetUri("screenshot"),
     { description: "Screenshot with page and viewport context", mimeType: MCP_APP_MIME },
     async () => ({
-      contents: [{ uri: widgetUri("screenshot"), mimeType: MCP_APP_MIME, text: buildScreenshotTemplate() }],
+      contents: [{ uri: widgetUri("screenshot"), mimeType: MCP_APP_MIME, _meta: CHATGPT_VIEW_META, text: buildScreenshotTemplate() }],
     }),
   );
 
@@ -941,7 +942,7 @@ export function registerUiResources(server: McpServer): void {
     widgetUri("attention"),
     { description: "Attention heatmap with ranked elements", mimeType: MCP_APP_MIME },
     async () => ({
-      contents: [{ uri: widgetUri("attention"), mimeType: MCP_APP_MIME, text: buildAttentionTemplate() }],
+      contents: [{ uri: widgetUri("attention"), mimeType: MCP_APP_MIME, _meta: CHATGPT_VIEW_META, text: buildAttentionTemplate() }],
     }),
   );
 
@@ -950,7 +951,7 @@ export function registerUiResources(server: McpServer): void {
     widgetUri("attention-compare"),
     { description: "Two personas' attention differenced, with each one's perceptual filter", mimeType: MCP_APP_MIME },
     async () => ({
-      contents: [{ uri: widgetUri("attention-compare"), mimeType: MCP_APP_MIME, text: buildAttentionCompareTemplate() }],
+      contents: [{ uri: widgetUri("attention-compare"), mimeType: MCP_APP_MIME, _meta: CHATGPT_VIEW_META, text: buildAttentionCompareTemplate() }],
     }),
   );
 
@@ -959,7 +960,7 @@ export function registerUiResources(server: McpServer): void {
     widgetUri("persona"),
     { description: "Persona traits, values and accessibility profile", mimeType: MCP_APP_MIME },
     async () => ({
-      contents: [{ uri: widgetUri("persona"), mimeType: MCP_APP_MIME, text: buildPersonaTemplate() }],
+      contents: [{ uri: widgetUri("persona"), mimeType: MCP_APP_MIME, _meta: CHATGPT_VIEW_META, text: buildPersonaTemplate() }],
     }),
   );
 
@@ -968,7 +969,7 @@ export function registerUiResources(server: McpServer): void {
     widgetUri("persona-manager"),
     { description: "Interactive persona CRUD: roster, inline trait editor, save and delete", mimeType: MCP_APP_MIME },
     async () => ({
-      contents: [{ uri: widgetUri("persona-manager"), mimeType: MCP_APP_MIME, text: buildPersonaManagerTemplate() }],
+      contents: [{ uri: widgetUri("persona-manager"), mimeType: MCP_APP_MIME, _meta: CHATGPT_VIEW_META, text: buildPersonaManagerTemplate() }],
     }),
   );
 
@@ -977,7 +978,7 @@ export function registerUiResources(server: McpServer): void {
     widgetUri("persona-created"),
     { description: "A persona that was just created, with its values route and any traits declared unsupported", mimeType: MCP_APP_MIME },
     async () => ({
-      contents: [{ uri: widgetUri("persona-created"), mimeType: MCP_APP_MIME, text: buildPersonaCreatedTemplate() }],
+      contents: [{ uri: widgetUri("persona-created"), mimeType: MCP_APP_MIME, _meta: CHATGPT_VIEW_META, text: buildPersonaCreatedTemplate() }],
     }),
   );
 
@@ -986,7 +987,7 @@ export function registerUiResources(server: McpServer): void {
     widgetUri("persona-updated"),
     { description: "What a persona update changed, and whether the description still matches the traits", mimeType: MCP_APP_MIME },
     async () => ({
-      contents: [{ uri: widgetUri("persona-updated"), mimeType: MCP_APP_MIME, text: buildPersonaUpdatedTemplate() }],
+      contents: [{ uri: widgetUri("persona-updated"), mimeType: MCP_APP_MIME, _meta: CHATGPT_VIEW_META, text: buildPersonaUpdatedTemplate() }],
     }),
   );
 
@@ -1020,6 +1021,7 @@ export function registerUiResources(server: McpServer): void {
         contents: [{
           uri: uri.href,
           mimeType: MCP_APP_MIME,
+          _meta: CHATGPT_VIEW_META,
           // An expired slug is normal, not an error: the store is bounded and a
           // host may re-read an old panel. Say so plainly instead of throwing.
           text: html ?? `<!doctype html><meta charset="utf-8">
