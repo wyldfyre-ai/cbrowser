@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [21.7.1](https://github.com/wyldfyre-ai/cbrowser/compare/v21.7.0...v21.7.1) (2026-12-24)
+
+### Fixed
+
+* **billing:** refund an assessment that never reached the site ([0ca611a](https://github.com/wyldfyre-ai/cbrowser/commit/0ca611a5aed893fd89c803f28926dcae1186fc09))
+
 ## [21.7.0](https://github.com/wyldfyre-ai/cbrowser/compare/v21.6.3...v21.7.0) (2026-12-24)
 
 ### Added
