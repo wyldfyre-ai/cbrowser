@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [21.7.2](https://github.com/wyldfyre-ai/cbrowser/compare/v21.7.1...v21.7.2) (2026-12-25)
+
+### Fixed
+
+* **widgets:** give chatgpt its own keys for the inline views ([1e00342](https://github.com/wyldfyre-ai/cbrowser/commit/1e00342792d6456e32e82a338bfd2eb021aa5703))
+
 ## [21.7.1](https://github.com/wyldfyre-ai/cbrowser/compare/v21.7.0...v21.7.1) (2026-12-24)
 
 ### Fixed
