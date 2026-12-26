@@ -159,7 +159,7 @@ export function registerOAuthClient(metadata: unknown, allowlist: readonly strin
     if (typeof uri !== "string" || uri.length > MAX_URI_LENGTH || !isRegistrableRedirect(uri, allowlist)) {
       return invalid(
         "invalid_redirect_uri",
-        "Only loopback callbacks (http://127.0.0.1, http://localhost, http://[::1], any port) and Claude's own callbacks are accepted.",
+        "Only loopback callbacks (http://127.0.0.1, http://localhost, http://[::1], any port) and the listed Claude and ChatGPT callbacks are accepted.",
       );
     }
   }

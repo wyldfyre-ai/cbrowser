@@ -1479,7 +1479,15 @@ const TIER_RATE_LIMITS: Record<string, { requests: number; burst: number }> = {
  */
 const OAUTH_ALLOWED_REDIRECTS: string[] = (
   process.env.OAUTH_ALLOWED_REDIRECTS ||
-  "https://claude.ai/api/mcp/auth_callback,https://claude.com/api/mcp/auth_callback"
+  [
+    "https://claude.ai/api/mcp/auth_callback",
+    "https://claude.com/api/mcp/auth_callback",
+    // ChatGPT and Codex use this one callback for every connection once the
+    // server supports RFC 9207 (oauthIssuer below). Without that support they
+    // use a per-connection https://chatgpt.com/connector/oauth/<id>, which had
+    // to be listed here by hand for each user. (2026-12-26)
+    "https://chatgpt.com/connector_platform_oauth_redirect",
+  ].join(",")
 )
   .split(",")
   .map((s) => s.trim())
@@ -1488,6 +1496,22 @@ const OAUTH_ALLOWED_REDIRECTS: string[] = (
 // Checked with isAcceptedRedirect (src/oauth-signup.ts): an exact match here, no
 // prefix matching ("https://claude.ai.evil.test" must not pass), or a loopback
 // callback (RFC 8252) for clients registered at /register.
+
+/**
+ * This server's OAuth issuer identifier (RFC 8414), e.g. https://pro.cbrowser.ai.
+ *
+ * RFC 9207: every authorization response carries iss, and ChatGPT and Codex
+ * compare it to the metadata issuer by exact string match (no normalising of
+ * slashes, ports or case) before they exchange the code. So the metadata
+ * issuer, the protected resource's authorization_servers entry and the iss on
+ * the callback all come from this one function and cannot drift apart.
+ * (2026-12-26)
+ */
+function oauthIssuer(req: import("http").IncomingMessage, fallbackHost: string): string {
+  const serverHost = req.headers.host || fallbackHost;
+  const protocol = req.headers["x-forwarded-proto"] || "http";
+  return `${protocol}://${serverHost}`;
+}
 
 /** Plain 400. Never redirect to an unvalidated URI, not even to report the error. */
 function rejectRedirectUri(res: import("http").ServerResponse, uri: string): void {
@@ -2792,6 +2816,10 @@ export async function startRemoteMcpServer(options?: RemoteMcpServerOptions): Pr
         const callbackUrl = new URL(redirectUri);
         callbackUrl.searchParams.set("code", code);
         callbackUrl.searchParams.set("state", state);
+        // RFC 9207 section 2. This is the only authorization response that
+        // reaches the client: errors stay on this server's own page or end in
+        // a plain 400, so no error response goes to a callback without iss.
+        callbackUrl.searchParams.set("iss", oauthIssuer(req, `${host}:${port}`));
         res.writeHead(303, { Location: callbackUrl.toString() });
         res.end();
       };
@@ -3196,9 +3224,7 @@ ${VERSION}
 
     // OAuth Authorization Server Metadata (RFC 8414)
     if (url.pathname === "/.well-known/oauth-authorization-server") {
-      const serverHost = req.headers.host || `${host}:${port}`;
-      const protocol = req.headers["x-forwarded-proto"] || "http";
-      const baseUrl = `${protocol}://${serverHost}`;
+      const baseUrl = oauthIssuer(req, `${host}:${port}`);
 
       // Always this server's own /authorize and /token, which hand out cbk_
       // keys. With AUTH0_DOMAIN set this advertised the Auth0 tenant, whose
@@ -3215,6 +3241,8 @@ ${VERSION}
         code_challenge_methods_supported: ["S256"],
         token_endpoint_auth_methods_supported: ["none"],
         scopes_supported: [],
+        // RFC 9207: the code redirect carries iss (issueCode in POST /authorize).
+        authorization_response_iss_parameter_supported: true,
       }));
       return;
     }
@@ -3224,7 +3252,7 @@ ${VERSION}
     if (url.pathname === "/.well-known/oauth-protected-resource") {
       const serverHost = req.headers.host || `${host}:${port}`;
       const protocol = req.headers["x-forwarded-proto"] || "http";
-      const baseUrl = `${protocol}://${serverHost}`;
+      const baseUrl = oauthIssuer(req, `${host}:${port}`);
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(JSON.stringify({
         resource: baseUrl,

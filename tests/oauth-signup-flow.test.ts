@@ -157,6 +157,18 @@ describe("connecting", () => {
     expect(meta.registration_endpoint).toBe(`http://${HOST}:${port}/register`);
     expect(meta.code_challenge_methods_supported).toEqual(["S256"]);
   });
+
+  // RFC 9207 (2026-12-26). ChatGPT and Codex only use their stable callback
+  // when the server advertises iss support, and then compare the iss on the
+  // callback to the metadata issuer by exact string match.
+  test("discovery advertises RFC 9207 iss support, and the issuer is the protected resource's authorization server", async () => {
+    for (const headers of [{}, { "x-forwarded-proto": "https" }] as Array<Record<string, string>>) {
+      const meta = await (await fetch(`${base}/.well-known/oauth-authorization-server`, { headers })).json() as Record<string, unknown>;
+      const prm = await (await fetch(`${base}/.well-known/oauth-protected-resource`, { headers })).json() as Record<string, unknown>;
+      expect(meta.authorization_response_iss_parameter_supported).toBe(true);
+      expect(prm.authorization_servers).toEqual([meta.issuer]);
+    }
+  });
 });
 
 describe("sign-up while connecting, end to end", () => {
@@ -222,6 +234,7 @@ describe("sign-up while connecting, end to end", () => {
     const location = new URL(made.headers.get("location")!);
     expect(`${location.origin}${location.pathname}`).toBe(callback);
     expect(location.searchParams.get("state")).toBe("st8");
+    expect(location.searchParams.get("iss")).toBe(`http://${HOST}:${port}`);
     const code = location.searchParams.get("code")!;
 
     const tok = await fetch(`${base}/token`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: form({ grant_type: "authorization_code", code, code_verifier: verifier, redirect_uri: callback, client_id: clientId }) });
@@ -237,5 +250,52 @@ describe("sign-up while connecting, end to end", () => {
     const r = await fetch(`${base}/authorize`, { method: "POST", redirect: "manual", headers: { "content-type": "application/x-www-form-urlencoded" }, body: form({ ...evil, action: "send-code", email: "x@example.test" }) });
     expect(r.status).toBe(400);
     expect(cmsCalls.length).toBe(before);
+  });
+});
+
+describe("ChatGPT and Codex sign-in (RFC 9207 iss)", () => {
+  const STABLE = "https://chatgpt.com/connector_platform_oauth_redirect";
+  const verifier = randomBytes(32).toString("base64url");
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  const oauth = { redirect_uri: STABLE, state: "gpt-state", code_challenge: challenge, code_challenge_method: "S256", client_id: "" };
+  const https = { "x-forwarded-proto": "https" };
+
+  test("ChatGPT's stable callback is accepted with no per-user configuration", async () => {
+    const r = await fetch(`${base}/authorize?${form(oauth)}`);
+    expect(r.status).toBe(200);
+    expect(await r.text()).not.toContain("A program on this computer");
+  });
+
+  test("the code goes to the stable callback with iss equal to the metadata issuer, and redeems", async () => {
+    const meta = await (await fetch(`${base}/.well-known/oauth-authorization-server`, { headers: https })).json() as Record<string, unknown>;
+    expect(meta.issuer).toBe(`https://${HOST}:${port}`);
+    const post = (o: Record<string, string>) => fetch(`${base}/authorize`, {
+      method: "POST", redirect: "manual",
+      headers: { "content-type": "application/x-www-form-urlencoded", ...https },
+      body: form({ ...oauth, ...o }),
+    });
+    await post({ action: "send-code", email: "gpt@example.test" });
+    const made = await post({ action: "register", email: "gpt@example.test", code: "424242", name: "GPT Person", password: "correct horse" });
+    expect(made.status).toBe(303);
+    const location = new URL(made.headers.get("location")!);
+    expect(`${location.origin}${location.pathname}`).toBe(STABLE);
+    expect(location.searchParams.get("state")).toBe("gpt-state");
+    expect(location.searchParams.get("iss")).toBe(meta.issuer as string);
+
+    const tok = await fetch(`${base}/token`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: form({ grant_type: "authorization_code", code: location.searchParams.get("code")!, code_verifier: verifier, redirect_uri: STABLE }) });
+    expect(tok.status).toBe(200);
+    expect(((await tok.json()) as Record<string, unknown>).access_token).toBe(NEW_KEY);
+  });
+
+  test("Anti: look-alikes of the stable callback and unlisted per-connection callbacks are refused", async () => {
+    for (const uri of [
+      `${STABLE}.evil.test`,
+      `${STABLE}/extra`,
+      "https://chatgpt.com.evil.test/connector_platform_oauth_redirect",
+      "http://chatgpt.com/connector_platform_oauth_redirect",
+      "https://chatgpt.com/connector/oauth/someone-elses-id",
+    ]) {
+      expect((await fetch(`${base}/authorize?${form({ ...oauth, redirect_uri: uri })}`)).status).toBe(400);
+    }
   });
 });
