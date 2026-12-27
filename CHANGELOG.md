@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## [21.7.3](https://github.com/wyldfyre-ai/cbrowser/compare/v21.7.2...v21.7.3) (2026-12-27)
+
+### Fixed
+
+* **oauth:** support rfc 9207 iss so chatgpt and codex sign in on their stable callback ([bfcdc41](https://github.com/wyldfyre-ai/cbrowser/commit/bfcdc4132e31db6e91585a1cea3ceed898c1e0a8))
+
 ## [21.7.2](https://github.com/wyldfyre-ai/cbrowser/compare/v21.7.1...v21.7.2) (2026-12-25)
 
 ### Fixed
